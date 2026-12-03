@@ -2,13 +2,28 @@
 
 ## Mac 端 Python 环境检查
 
-连接 PS5 前，按当前安装版本确认 GarlicTransfer 实际选中的解释器，将其路径赋给 `backend_python`。v0.4.20 要求 Python 3.10 及以上。用同一个解释器执行以下检查，退出成功后再连接。[解释器选择规则](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/electron/paths.cjs)
+每次从主机取档或回传前，先确认 GarlicTransfer 实际选中的 Python，将其绝对路径赋给 `backend_python`。macOS 版 v0.4.20 优先尝试应用内置解释器，再查两个 Homebrew 常用路径，最后查应用进程的 `PATH`。应用筛选时会检查 `cryptography`，取档还要用到 `psutil`。运行下列命令，看到解释器路径、版本及两个模块的版本后，再点击「查找 PlayStation」。[v0.4.20 解释器选择规则](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/electron/paths.cjs)
 
 ```sh
-"$backend_python" -B -c 'import sys, psutil, cryptography; sys.exit(0 if sys.version_info >= (3, 10) else "需要 Python 3.10 或更新版本")'
+"$backend_python" -B - <<'PY'
+import sys
+print(sys.executable, sys.version.split()[0], flush=True)
+if sys.version_info < (3, 10):
+    raise SystemExit("GarlicTransfer v0.4.20 需要 Python 3.10 或更新版本")
+import psutil
+import cryptography
+print("psutil", psutil.__version__, "cryptography", cryptography.__version__)
+PY
 ```
 
-缺少依赖时，用项目独立环境的 Python 执行 `-m pip install -r` 并传入该版本随附的 `requirements.txt`。重启应用，复核应用选中的解释器，再执行上面的检查。[v0.4.20 依赖清单](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/requirements.txt)
+如果出现 `ModuleNotFoundError: No module named 'psutil'`，先补齐环境。以下命令在工作项目目录运行。`python310plus` 是兼容版本 Python 的绝对路径，`requirements_file` 指向与已安装 GarlicTransfer 版本配套的 `requirements.txt`。已有项目独立环境时可直接使用其中的 Python 安装依赖。[v0.4.20 依赖清单](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/requirements.txt)
+
+```sh
+"$python310plus" -m venv .venv
+.venv/bin/python -m pip install -r "$requirements_file"
+```
+
+完全退出应用，按该版本的启动方式重新打开，再确认它实际选中的解释器并重跑导入检查。仅在终端激活 `.venv` 仍可能被应用优先选择的内置或 Homebrew Python 覆盖。若两者不同，先处理解释器选择，保持 PS5 在主画面。
 
 ## 备份校验
 
