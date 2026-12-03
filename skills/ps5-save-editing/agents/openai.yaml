@@ -1,4 +1,4 @@
 interface:
   display_name: "ps5-save-editing（PS5 存档修改）"
-  short_description: "在 Mac 上配合适配的编辑器检查和修改 PS5 存档，支持备份、校验与回传"
-  default_prompt: "使用 $ps5-save-editing，先说明流程，再检查指定 PS5 游戏档位可改的项目。按我选定的项目修改副本，并回读核对结果。"
+  short_description: "通过局域网取回 PS5 存档，校验备份、修改副本并回传读档"
+  default_prompt: "使用 $ps5-save-editing，打开 GarlicTransfer，从我的 PS5 下载并校验指定游戏的存档备份。"

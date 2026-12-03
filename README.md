@@ -1,50 +1,30 @@
 # PS5 存档修改 · ps5-save-editing
 
-一个帮你备份、检查和修改自己 PS5 原生游戏存档的 Agent Skill。可以从 PS5、已导出的加密备份或已解密的 ZIP 接手，也可以只做备份、恢复或回传。
-
-| 你想做什么 | Skill 会怎么处理 |
-| --- | --- |
-| 备份或恢复原档 | 用 GarlicTransfer 导出或回传。按游戏备份完整存档，用大小和 SHA-256 核对文件。 |
-| 看这个档位能改什么 | 先核对游戏版本和档位，再用匹配的独立编辑器只读检查可写项目。 |
-| 修改选定的数值 | 保留原始存档，编辑副本并回读。附带脚本可以提取或替换 ZIP 中的指定文件，并核对其余文件的内容。 |
-| 把修改版传回 PS5 | 按原用户重新加密并回传。分别核对电脑发完、PS5 接收完成和游戏实际读档。 |
-
-备份、ZIP 处理和回传流程可以跨游戏复用。游戏数值取决于编辑器对游戏、版本和存档格式的支持。仓库附有 [《GTA 6》剧情存档参考](skills/ps5-save-editing/references/gta6-edit-cases.md)，实际可改项目以当前档位为准。
+通过局域网把自己的 PS5 存档备份到电脑，逐个校验文件。需要改档时，用适配游戏版本的编辑器修改副本，回传后进入游戏核对结果。也可以从已有备份或解密 ZIP 开始。[操作流程](skills/ps5-save-editing/SKILL.md)
 
 ## 安装
 
-需要 Node.js 22.20 或更新版本，以及支持 Agent Skills 的客户端。在你的项目目录运行以下命令，在提示中选择当前使用的 Agent。需要将技能安装为该 Agent 的全局技能时，加上 `-g`。
+在项目目录运行以下命令，选择当前使用的 Agent。安装器需要 Node.js 22.20 或更新版本。
 
-```bash
+```sh
 npx -y skills add hebron9922/ps5-save-editing --skill ps5-save-editing
 ```
 
-### 复制给你的 Agent
+**复制给 Agent 安装**
 
-> 请从 https://github.com/hebron9922/ps5-save-editing 安装 `ps5-save-editing` 技能。使用 `npx -y skills add hebron9922/ps5-save-editing --skill ps5-save-editing`，选择你当前使用的客户端。安装后确认能找到该技能的 `SKILL.md`，并告诉我如何调用。此次只安装技能。
+> 请从 GitHub 的 `hebron9922/ps5-save-editing` 为当前客户端安装 `ps5-save-editing`，完成后确认能读取它的 SKILL.md。
 
-## 使用示例
+**安装后的用法**
 
-> 使用 `$ps5-save-editing`，帮我检查这份 PS5 剧情存档哪些数值可改。先只读检查游戏版本、档位和适配的编辑器，再列出可改项目。
-
-调用名称的写法取决于客户端，也可以直接在请求里写「使用 ps5-save-editing 技能」。
+> 打开 GarlicTransfer，从我的 PS5 备份《GTA 6》剧情存档，校验后告诉我这个档位可改哪些项目。
 
 ## 平台兼容性
 
-Windows 和 macOS 都可以在支持 Agent Skills 的客户端安装这个 Skill。随附操作指南以 macOS 为例，Windows 上的主机导出和回传可参照 GarlicTransfer 的上游说明。[GarlicTransfer Windows 版](https://github.com/earthonion/GarlicTransfer/releases/tag/v0.4.20) · [上游操作说明](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/README.zh-CN.md)
-
-随附脚本的整款备份命令 `title_files.py backup` 依赖 macOS。Windows 用户可以先通过 GarlicTransfer 导出，再手动保留该游戏的完整原始加密文件、清单和对应的主机配置。Windows 上的整套改档和回传流程尚未实测。
-
-## 工具和数据
-
-- **PS5 和 GarlicTransfer** 用于主机导出与回传。备份恢复时还要保留 GarlicTransfer 对应的主机配置和传输元数据。[操作指南](skills/ps5-save-editing/references/workflow.md) · [GarlicTransfer](https://github.com/earthonion/GarlicTransfer)
-- **Python 3.9 或更新版本** 用于运行本仓库的文件校验和 ZIP 脚本。
-- **适配的独立编辑器** 用于读写游戏内数值。根据目标游戏和版本单独准备。
-- 涉及远程解密、重新加密或授权时，先说明服务、用途和要发送的数据范围，再征得存档持有人的同意。
+Windows 和 macOS 均可安装 Skill 和 GarlicTransfer。随附的文件脚本需要 Python 3.9+。Mac 连接主机前还要检查 GarlicTransfer 自己的 Python 环境。整款自动备份命令目前依赖 macOS。Windows 可手动复制后校验，完整回传流程尚未在 Windows 实机验证。[环境与校验命令](skills/ps5-save-editing/references/transfer.md) · [GarlicTransfer 下载](https://github.com/earthonion/GarlicTransfer/releases)
 
 ## 许可与署名
 
-仓库按 [GNU GPL v3.0](LICENSE) 发布。《GTA 6》剧情存档参考及目录按 Save Garage v1.41.1 的资料整理，是独立维护的修改版衍生资料。其作者署名和附加条款见 [Save Garage NOTICE](skills/ps5-save-editing/references/save-garage-license/NOTICE)。
+仓库按 [GPLv3](LICENSE) 发布。《GTA 6》[中文目录](docs/gta6-catalog.tsv)是基于 Save Garage v1.41.1 独立整理的衍生资料。[版权声明与附加条款](skills/ps5-save-editing/references/save-garage-license/NOTICE)
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
