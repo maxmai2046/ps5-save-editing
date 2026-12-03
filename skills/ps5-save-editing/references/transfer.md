@@ -4,6 +4,19 @@
 
 主机传输由 GarlicTransfer 执行。Skill 的文件助手按指定游戏的清单备份和校验文件，并从本次发送日志核对 Mac 发完了哪些文件。[title_files.py](../scripts/title_files.py)
 
+## Mac 端 Python 环境检查
+
+首次安装、更新 GarlicTransfer 或每次准备取档、回传时，先完成以下检查。PS5 先留在主画面。
+
+1. **找出应用实际使用的解释器。** 按安装版本和启动方式核对。v0.4.20 的 macOS 版优先尝试内置 Python、`/opt/homebrew/bin/python3` 和 `/usr/local/bin/python3`，再查应用进程的 `PATH`。它筛选 Python 3.10 及以上并检查 `cryptography`，取档前还需自行检查 `psutil`。若没有候选通过筛选，应用会回退到 `python3`。[v0.4.20 的解释器选择逻辑](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/electron/paths.cjs)
+2. **用该解释器做本地导入检查。** 将 `backend_python` 设为应用实际选中的解释器的绝对路径。下例适用于 v0.4.20。只有命令成功退出才开始连接 PS5。
+
+   ```sh
+   "$backend_python" -B -c 'import sys; print(sys.executable, sys.version.split()[0], flush=True); assert sys.version_info >= (3, 10), "Python 3.10+ required"; import psutil, cryptography'
+   ```
+
+3. **缺依赖时，补齐后复核。** 用兼容的 Python 在当前项目内创建或复用独立环境（例如 `.venv`），用该环境的 `python -m pip install -r` 安装当前 GarlicTransfer 版本的 `requirements.txt`。安装包可在应用资源目录找到这个清单，源码版用仓库根目录的清单。完全退出应用，再按该版本支持的方式从项目环境启动并复查第 1、2 步。v0.4.20 优先尝试部分绝对路径，终端激活 `.venv` 后仍须核对应用选中的路径。若实际解释器仍缺依赖，先处理好解释器选择，再重试取档。[v0.4.20 的依赖清单](https://github.com/earthonion/GarlicTransfer/blob/v0.4.20/requirements.txt)
+
 ## 从主机取档
 
 使用已安装的 GarlicTransfer。需要安装时，从项目发行页确认来源及架构。这套流程使用目标 PS5 自带的「数据传输」，目标主机可用原厂系统。PS5Upload 是另一个项目。[GarlicTransfer 发行页](https://github.com/earthonion/GarlicTransfer/releases) · [PS5Upload 项目说明](https://github.com/phantomptr/ps5upload)
@@ -70,6 +83,6 @@ python3 -I -B "$skill_dir/scripts/title_files.py" receipt \
 
 ## 卡点与恢复
 
-- **配对提示缺少 cryptography**。这是 Mac 端 Python 依赖错误。核对 GarlicTransfer 使用的解释器，按项目说明在该应用支持的独立环境补齐依赖后重试。避免更改系统 Python 或整机安全设置。
+- **取档程序启动失败，缺少 psutil 或 cryptography。** 让 PS5 保持在主画面。按[Mac 端 Python 环境检查](#mac-端-python-环境检查)核对实际解释器，补齐依赖后重启复查。
 - **主机搜不到来源或传输出错**。核对操作方向、所选用户、局域网和当前传输服务状态。根据错误区分尚未监听、主机未选来源、传了一部分、主机拒收。仅重试已定位且适合重试的步骤。请求用户提供屏幕提示或错误码就够了。
 - **需要恢复原进度**。先验证备份清单与备份的 PPSA 目录。若主机上产生新进度，先保全它。按用户授权，将原始加密容器通过「本地文件」放回正确条目并刷新清单，用原始清单核对整款待发目录，再按上述流程回传。原始加密容器可以直接用于恢复。

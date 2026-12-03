@@ -2,6 +2,8 @@
 
 用 GarlicTransfer 把自己 PS5 上的游戏存档备份到 Mac。只做备份，完成第 1 至 3 节即可。想恢复原进度，可拿已校验的原始加密备份直接进入第 5 节。只有修改游戏内数值才需要第 4 节的解密和重新加密。操作时选择自己的游戏、用户和档位。
 
+在 Mac 查找 PS5 前，先完成[GarlicTransfer 的 Python 环境检查](transfer.md#mac-端-python-环境检查)。
+
 ## 1. 首次配对｜让 Mac 认出这台 PS5
 
 **Mac 上发起配对。** 让 PS5 和 Mac 接入同一局域网。在 GarlicTransfer 左侧打开「查找 PS5」，点「查找 PlayStation」。找到自己的主机后，选中该行的「传输主机（OFW）」，点「配对此 PS5」。看到配对窗口后，让 Mac 留在这里。
